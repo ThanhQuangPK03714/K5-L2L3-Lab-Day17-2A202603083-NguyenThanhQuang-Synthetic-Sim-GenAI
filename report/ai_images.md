@@ -1,140 +1,46 @@
-# Report anh sinh bang AI
+# Báo cáo ảnh tổng hợp bằng AI
 
-Sinh vien: **Nguyen Thanh Quang - 2A202603083**
+Sinh viên: **Nguyễn Thanh Quang · 2A202603083**
 
-## Trang thai thuc thi
+## Kết quả tạo ảnh
 
-**BLOCKED - khong co cong cu/model sinh anh tu van ban duoc xac nhan trong phien lam viec.**
+Trong phiên này, ảnh được tạo bằng **công cụ OpenAI image_gen tích hợp sẵn**. Công cụ không công khai model ID/revision, seed, số bước, guidance scale hay scheduler; các trường này được ghi rõ là không được cung cấp trong `ai_images/generation_manifest.csv`, không suy đoán giá trị. Công cụ không nhận negative prompt riêng; các ràng buộc tránh lỗi được đưa vào prompt. Ảnh đầu ra là PNG 1672×941, xấp xỉ 16:9. Không tải ảnh Internet, không dùng ảnh CARLA/fallback và không dùng Python để vẽ giả ảnh AI.
 
-Da kiem tra tool registry va khong tim thay truong hop text-to-image thuc te. Vi vay, khong co anh duoc sinh, khong tao placeholder bang Python, khong lay anh mang va khong ghi gia gia tri model hay hinh anh. Ket qua duoc dem truc tiep tu thu muc:
+- Ảnh được tạo thành công và giữ trong bộ cuối: **20**.
+- Ảnh bị loại sau sinh: **0**; không có ứng viên lỗi được đưa vào bộ nộp.
+- Số lượng theo nhóm: **4 ảnh/nhóm G1–G5**.
+- Kiểm tra trực quan: đã xem từng ảnh và contact sheet overlay; các đối tượng chính nhận diện được, không thấy lỗi hình học nghiêm trọng làm mất khả năng gán box.
+- Một yêu cầu sinh ban đầu bị công cụ từ chối; không sinh ra file và không được tính là ảnh. Prompt sau đó được điều chỉnh để mô tả trẻ đứng an toàn trên vỉa hè.
 
-- Tong so anh AI trong `ai_images/`: **0**
-- So anh giu: **0**
-- So anh loai: **0** (khong co batch anh that de danh gia)
-- G1-G5: moi nhom **0/5**
+## Kịch bản và prompt
 
-`ai_images/boxes.xml` chua ton tai vi chua co anh de annotation. `scripts/label_ai.py` se khong duoc chay voi danh sach gia; tool se duoc su dung sau khi nguoi dung cung anh AI that.
+Các prompt đầy đủ theo từng ảnh được lưu nguyên văn trong manifest; dưới đây là nội dung chính của năm nhóm.
 
-## Model / cong cu
+| Nhóm | Nội dung prompt thực tế |
+|---|---|
+| G1 | Ảnh dashcam phố dân cư Việt Nam, xe buýt đỗ và trẻ em ở gần mép trước/sau xe. Các biến thể đặt trẻ trên vỉa hè hoặc ló một phần khỏi thân xe; ánh sáng ban ngày, hình dáng tự nhiên. |
+| G2 | Phố Hà Nội/đô thị Việt Nam ban đêm, mưa, mặt đường ướt phản chiếu, người đi bộ qua đường và xe ở các khoảng cách khác nhau; đảm bảo người còn nhìn rõ. |
+| G3 | Ngõ dân cư hẹp ban ngày, xe con đỗ ven đường, nhiều người đi bộ, xe máy đỗ và nhà phố Việt Nam; có các biến thể che khuất và bố cục khác nhau. |
+| G4 | Đường Việt Nam có sương mù hoặc ngược sáng nhẹ, xe buýt/ô tô và người bên lề; giữ chi tiết đối tượng, tránh trắng xóa. |
+| G5 | Đường đô thị Việt Nam giờ tan tầm, xe buýt, ô tô, người đi bộ và người lái xe máy; mật độ cao nhưng bố cục vẫn đọc được. |
 
-- Model thuc te da dung: Khong co
-- Phien ban: Khong xac dinh
-- Cong cu thuc te: Khong co text-to-image tool trong session
-- Nguon yeu cau tham khao: Stable Diffusion v1.5 trong GUIDE.md la huong dan tham khao, khong phai model da chay
-- Giay phep tham khao: CreativeML OpenRAIL-M cho checkpoint SD 1.5; xem `data/class_pack/LICENSES/SD15.md`
+Manifest ghi prompt riêng cho từng ảnh, trạng thái duyệt, kích thước và SHA256. Model revision và tham số nội bộ không có trong phản hồi của công cụ nên không thể tái lập bit-for-bit từ metadata hiện tại.
 
-## Prompt chuan bi cho 5 nhom
+## Kiểm định và annotation
 
-Tat ca anh se can khai bao loai goc nhin camera xe, kich thuoc 960x540 hoac ti le tuong duong va giu nui dung Viet Nam.
+- 20/20 PNG mở được; tên theo mẫu `g1_01.png`…`g5_04.png`; không trùng SHA256.
+- `boxes.xml` dùng CVAT for images 1.1, task `Day17-ai-images`, mở lại được qua `simkit.cvat.parse_xml`.
+- Tổng **90 box**: 51 `person`, 26 `car`, 13 `bus`. Không gán box cho xe máy; người điều khiển xe máy được gán `person` khi nhìn thấy rõ.
+- Box được vẽ thủ công theo phần nhìn thấy. Một trẻ ở `g1_04.png` được đánh dấu `occluded=1`; xe bị cắt biên được đánh dấu `truncated=true`.
+- Toàn bộ ảnh có overlay trong `out/ai_review/overlays/`; contact sheet ở `out/ai_review/contact_sheet.jpg`. Chúng nằm ngoài `ai_images/` để không lẫn vào bộ nộp.
+- Những khung G5 đông xe/người (`g5_01.png`–`g5_04.png`) có che khuất và nhiều người nhỏ. Đã rà soát overlay; nên người nộp kiểm tra thêm các box của người lái xe máy trước khi dùng bộ này như ground truth huấn luyện.
 
-### G1 - Tre em sau xe buyt dang do
+## Nhận xét chất lượng
 
-```text
-Realistic dashcam photograph from a car in Vietnam, parked white or red city bus on the left or right side, a 7-10 year-old child naturally stepping out from directly behind the bus, clear child body proportions, Vietnamese residential street, roadside houses and scooters, daytime, mild traffic, visible pedestrian and bus, 960x540, natural color, no deformed hands, no duplicated objects
-```
+Ảnh tạo được góc nhìn qua kính lái, bối cảnh đường phố Việt Nam, xe buýt/ô tô/người và các điều kiện thời tiết khác nhau. Đêm mưa và ngõ hẹp có đối tượng đủ rõ để gán nhãn. G1 có ba ảnh thể hiện trẻ ở cạnh hoặc ló từ xe buýt; `g1_01.png` thể hiện trẻ đứng an toàn cạnh xe nên tình huống “xuất hiện từ sau xe” yếu hơn các ảnh còn lại. Một số biển số/biển tuyến có chữ sinh không chuẩn, nhưng không che vật thể mục tiêu. Ảnh G4 xa có đối tượng nhỏ; đã chỉ gán các box nhìn thấy đủ rõ và lớn hơn ngưỡng khoảng 20×20 px.
 
-Negative prompt neu dung:
+AI tạo ảnh thêm đa dạng bối cảnh, thời tiết và mật độ giao thông, nhưng không có ground truth pixel chính thức như CARLA; nội dung chữ và chi tiết nhỏ có thể giả. CARLA có mask và metadata lặp lại được nhưng lô S-01 ít đa dạng hơn và có dấu hiệu xe buýt nổi. Khi kết hợp, nên giữ nguồn và split riêng, kiểm tra người thật đối với nhãn AI, rồi đánh giá trên tập thật độc lập.
 
-```text
-cartoon, illustration, severe perspective distortion, duplicate people, missing bus, distorted vehicles, floating objects, deformed faces or hands, extra limbs, blurry entire frame, text, watermark
-```
+## Lưu ý về provenance
 
-### G2 - Dem mua, nguoi bang qua duong
-
-```text
-Realistic Vietnamese dashcam photo at Hanoi street at night in heavy rain, one pedestrian clearly crossing on wet asphalt in front of a bus or car, bus and cars ahead, road reflections, street lights and headlights, camera mounted 1.6 m high, 960x540, visible raindrops and puddles, natural skin and vehicle shapes
-```
-
-Negative prompt:
-
-```text
-dry road, daytime, low realism, melted pedestrians, duplicate cars, deformed wheels, impossible road geometry, text, watermark
-```
-
-### G3 - Ngo hep Viet Nam ban ngay
-
-```text
-Realistic daytime dashcam view inside a narrow Vietnamese alley, Hanoi or Ho Chi Minh City style, dense but believable parked cars and motorbikes, multiple walking people, shopfront signs and overhead wires, wide enough view for street visibility, natural Vietnamese architecture, 960x540
-```
-
-Negative prompt:
-
-```text
-wide highway, rural road, European architecture, unrealistic building spacing, duplicated wheels, distorted traffic, severe deformed people
-```
-
-### G4 - Suong mu hoac nguoc sang
-
-```text
-Realistic Vietnamese road dashcam photo in dense fog or strong backlight, a bus and cars ahead, one person standing or walking on roadside, Vietnamese road signs and vegetation, fog gradient or sun flare physically plausible, 960x540, keep all major objects distinguishable
-```
-
-Negative prompt:
-
-```text
-pure white frame, fully invisible subjects, night rain, synthetic geometry artifacts, deformed bus, duplicate headlights, text, watermark
-```
-
-### G5 - Duong pho dong duc gio tan tam
-
-```text
-Realistic Vietnamese rush-hour dashcam view in a crowded city street, traffic density with buses, cars and pedestrians, motorbike riders may be present but not labelled, Hanoi or Ho Chi Minh style urban buildings, wet or dry road, natural traffic movement, 960x540
-```
-
-Negative prompt:
-
-```text
-gridlock impossible, every lane blocked by duplicate buses, deformed vehicles, severe body distortion, impossible object overlap, text, watermark
-```
-
-## Thong so sinh anh de nguoi dung dung khi co model
-
-- Resolution: 960x540 neu duy tri tinh tuong duong voi CARLA.
-- Guidance: 7-10 neu tool ho tro.
-- Steps: 30-50.
-- Seed: ghi moi seed true cho tung anh va khong dua seed gia vao report.
-- Sampler: ghi sampler thuc te sau khi sinh.
-- Negative prompt: ghi rieng theo nhom neu model ho tro.
-- So luong ban dau du kien: 5 anh moi nhom, 25 anh.
-- So anh giu muc tieu: 20-25 neu moi nhom it nhat 4 anh.
-
-## Lỗi thường gặp cần rà thủ công
-
-- Tay, chan, khuon mat nguoi bi bien dang.
-- Banh xe, guong va than xe buýt bi loi.
-- Vat the chong lan vo ly va nguoi nam tren xe.
-- No text, watermark, logo gia.
-- Architecture/phuong tien khong Viet Nam.
-- Anh qua nhat / qua toi, khong duy tri dashcam view.
-- Box nhan kho co the khong xac minh.
-
-## Chat luong anh
-
-Chua co bang chung anh AI, nen muc nay la **NOT RATED**, khong dua ra ket luan gia ve quality score.
-
-## So sanh voi CARLA
-
-- CARLA co 30 anh va overlay nhan, duoc quan sat; AI chua co file.
-- CARLA co anh 960x540, dem mua, xe buyt va person; du lieu AI du dinh bo sung ngõ hep, tre em sau xe buyt, suong mu va gio tan tam.
-- AI du dinh co loi ich ve bối canh Viet Nam va diversity; CARLA mang lai realistic simulator segmentation va repeatable seed.
-- Van de AI/anh mixer chi co the danh gia sau khi co file that.
-
-## Uu diem du kien cua AI
-
-- Bu sung phong canh Viet Nam va architecture.
-- Tang bien the ve weather, crowd va occlusion.
-- Co the tao child emerge va alley scenes chua du trong CARLA.
-
-## Nhược điểm du kien cua AI
-
-- Co the sinh body/vehicle artefact.
-- Prompt co the huong loai, gore or perspective.
-- Co the mat ground-truth che do khong co mask.
-
-## Gia tri ket hop hai nguon
-
-- Sau khi co AI:
-  - Giu CARLA ground truth bbox/mask lam source high fidelity.
-  - Dung AI augment Vietnam context va edge cases.
-  - Chay box visual QA va loai anh failed.
-  - Training can tach train/val theo group de khong leak same image style.
+Manifest phân biệt rõ thông tin công cụ trả về và thông tin không được cung cấp. Trạng thái `accepted` nghĩa là ảnh đã được xem trong phiên và giữ lại cho bài tập; nó không khẳng định model nội bộ hay tham số không quan sát được. Vì công cụ không tiết lộ model ID/revision, phần này chưa đáp ứng đầy đủ yêu cầu ghi phiên bản model và không thể được tái lập chính xác.

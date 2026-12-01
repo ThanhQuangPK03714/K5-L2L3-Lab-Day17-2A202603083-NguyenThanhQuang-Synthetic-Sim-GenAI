@@ -1,125 +1,61 @@
-# Final Quality Assurance va Rubric
+# Kiểm định chất lượng cuối cùng — Day 17
 
-Sinh vien: **Nguyen Thanh Quang - 2A202603083**
+Sinh viên: **Nguyễn Thanh Quang · 2A202603083**
+Ngày: **01/12/2026**
 
-Ngay kiem tra: 2026-12-01
+## Trạng thái
 
-## Tong quan trang thai
+**PARTIAL.** Các file bắt buộc có mặt; bộ AI có 20 ảnh, manifest và XML CVAT hợp lệ. Chưa thể ghi đầy đủ model ID/revision và tham số nội bộ vì công cụ ImageGen không cung cấp các trường đó. Một số box trong cảnh G5 đông đúc cần người nộp rà soát trực quan cuối trước khi coi là ground truth đã xác nhận.
 
-| Phase | Trang thai | Bang chung |
-|---|---|---|
-| Phase 1 repository audit | PASS | `report/phase1_repository_audit.md`; virtual environment Python 3.12.10; dependencies import thanh cong |
-| Phase 2 CARLA review | PASS | 30 heading va 30 RGB/overlay trong report |
-| Phase 3 AI images | BLOCKED | `ai_images/` co 0 image; khong co text-to-image tool/model trong session |
-| Phase 4 annotation | BLOCKED | Khong co anh AI, nen khong the tao XML an toan |
-| Phase 5 AI report | PARTIAL | Prompt, proc, so lieu va ly giai blocker da co; model thuc te khong co |
-| Phase 6 QA | PASS/PARTIAL/BLOCKED | CARLA va repo QA dat PASS; AI va XML BLOCKED |
-| Phase 7 rubric | Hoan thanh tu danh gia | Duoi day |
+## CARLA
 
-## CARLA QA
+- 30/30 ảnh review có ba nội dung bắt buộc.
+- Kiểm tra độc lập lại 30 RGB, overlay, semantic mask, instance mask và `objects.json`.
+- 76 box nhìn thấy: 30 bus, 32 person, 14 car.
+- Tính lại instance pixel, bbox XYWH và semantic class: 0 sai khác.
+- Có 8 box có cạnh dưới 20 px; giữ nguyên nhãn gốc và đề xuất lọc ở bản dẫn xuất nếu cần.
+- Không sửa dữ liệu CARLA hoặc ground truth.
 
-| Kiem tra | Ket qua | Bang chung |
-|---|---|---|
-| Du 30 anh | PASS | 30 entry trong `labels_carla/objects.json` |
-| Overlay trung voi objects | PASS | Set ten overlay = set key JSON |
-| RGB review source | PASS | 120 RGB; 30 duoc ghi trong report |
-| Moi anh co 3 muc | PASS | Report co heading va day 3 muc cho 30 frame |
-| Co tong ket lo | PASS | Co ba van de lap lai, van de nghiem trong, tinh huong thieu va de xuat |
-| Dim 960x540 | PASS | Kiem tra 30 overlay |
-| Co source official | PASS | `labels_carla/README.md`, khong dung road/qc/v1.json |
-| git diff check | PASS | Khong co whitespace error |
+## Ảnh AI và nhãn
 
-## AI IMAGE QA
+- 20 PNG, 4 ảnh mỗi nhóm G1–G5, 1672×941 px, mở được và hash khớp manifest.
+- 20 trạng thái accepted; 0 rejected trong batch ảnh đã sinh. Ảnh ứng viên duyệt thủ công không được chép vào thư mục nộp.
+- XML CVAT 1.1 có 20 ảnh, task `Day17-ai-images`, 90 box: 51 person, 26 car, 13 bus.
+- XML parse thành công; box hữu hạn, không rỗng, trong biên, đúng taxonomy và không trùng tọa độ cùng lớp.
+- Contact sheet và 20 overlay đã được xem; tệp kiểm tra đặt trong `out/ai_review/` (bị ignore, không nộp).
+- Công cụ sinh: OpenAI built-in image_gen. Model ID/revision, seed, steps, guidance scale và scheduler không được công cụ tiết lộ; manifest ghi rõ trạng thái này. Không khai báo model Stable Diffusion là model đã chạy.
+- Rà soát thêm: người điều khiển xe máy trong G5 và độ khít box trong cảnh đông. Xem `report/annotation_qa.md`.
 
-| Kiem tra | Ket qua | Ly do |
-|---|---|---|
-| 20-30 anh | FAIL/BLOCKED | 0 file thuc te |
-| 5 nhom G1-G5 | BLOCKED | 0 file moi nhom |
-| Moi nhom >=4 | BLOCKED | Khong co anh |
-| Anh mo duoc | BLOCKED | Khong co file |
-| Placeholder | PASS | Khong tao placeholder |
-| Anh mang thay the | PASS | Khong lay anh mang |
-| Gia model/version | PASS | Khong bieu dien gia gia tri |
-| Prompt cho 5 nhom | PASS | Da ghi trong report |
+## Kết quả kiểm thử đã thực hiện
 
-## ANNOTATION QA
+| Lệnh | Kết quả |
+|---|---|
+| `python scripts/package_generated_images.py` | Tạo manifest và XML từ 20 ảnh; 90 box |
+| `python -m unittest discover -s tests -v` | PASS: 20 ca dương/âm |
+| `python scripts/validate_ai_images.py` | PASS: ảnh, manifest, hash và XML |
+| `python scripts/label_ai.py --resume ai_images/boxes.xml` | PASS: đọc XML, sinh trang sửa nhãn cho 20 ảnh |
+| `python scripts/day17_final_qa.py` | PARTIAL, exit code 2; dữ liệu và test PASS, provenance model ID/revision chưa được công cụ cung cấp |
+| `git diff --check` | PASS, exit code 0; không có whitespace error |
 
-| Kiem tra | Ket qua | Ly do |
-|---|---|---|
-| XML ton tai | BLOCKED | Khong co anh AI va khong co XML |
-| Schema | CHUA XAC DINH | Khong generate XML gia |
-| Class hop le | CHUA XAC DINH | Khong co box thuc te |
-| So box | 0 | Khong co anh |
-| Tool official | PASS hoat dong | script exits `Chua co anh nao trong ai_images/` |
+Các test âm kiểm tra thư mục không có ảnh, dưới 20 ảnh, thiếu nhóm, nhóm dưới 4 ảnh, pending/rejected, ảnh thiếu XML, sai lớp, box ngoài biên, sai kích thước, SHA sai, metadata thiếu, annotation trùng và ảnh trùng nội dung.
 
-## REPORT QA
+## Tự đánh giá rubric
 
-| Kiem tra | Ket qua | Bang chung |
-|---|---|---|
-| Report AI ton tai | PASS | `report/ai_images.md` |
-| Co prompt G1-G5 | PASS | 5 section prompt |
-| Co model/tool | PARTIAL | Ghi ro khong co tool/model; khong bịa model |
-| Co so anh sinh/giu/loai | PASS | 0/0/0 duoc dem tu thu muc |
-| Co loi thuong gap | PASS | Danh sach loi can kiem thu cong |
-| Co so sanh CARLA | PASS | Co khac biet va gia tri ket hop |
+Đây là ước lượng để tự rà soát, không phải điểm chính thức.
 
-## GIT QA
+| Tiêu chí | Tối đa | Ước tính | Bằng chứng |
+|---|---:|---:|---|
+| Review CARLA | 35 | 32 | 30 mục cụ thể và kiểm tra độc lập mask/box |
+| Tổng kết CARLA | 15 | 14 | Ba vấn đề lặp lại, coverage gap và tham số chạy tiếp |
+| Sinh ảnh AI | 15 | 14 | 20 ảnh thật, đủ 5 nhóm; G1_01 yếu hơn mô tả tình huống |
+| Bounding box | 25 | 20 | 90 box và overlay; cảnh đông vẫn cần xác nhận người |
+| Báo cáo AI | 10 | 8 | Có công cụ/prompt/số liệu; model ID/revision không được cung cấp |
+| **Tổng tự đánh giá** | **100** | **88** | Không phải điểm giảng viên |
 
-- Git branch: `main`, remote goc giu nguyen.
-- Git status co audit/report updates va `.vscode/` untracked tu phien truoc.
-- Khong thay doi remote.
-- Khong commit/push.
-- Khong thay du lieu CARLA goc.
-- Khong thay `labels_carla/objects.json`, mask, RGB hay overlay.
-- `git diff --check`: PASS.
-- Can nguoi dung xem kĩ `.vscode/` truoc khi nộp neu thu muc nay co file khong can thiet.
+## Việc còn lại
 
-## Rubric
+1. Người nộp rà soát cuối các box người trong `g5_01.png`–`g5_04.png` bằng overlay ở `out/ai_review/overlays/`.
+2. Mở notebook trong Google Colab GPU nếu cần tái lập bằng Stable Diffusion; notebook đó là pipeline thay thế để chạy riêng, không phải nguồn của 20 ảnh hiện tại.
+3. Xác nhận repo fork vẫn public và mở trên GitHub; chưa push hoặc thay remote.
 
-| Tieu chi | Diem toi da | Tu danh gia | Trang thai | Bang chung |
-|---|---:|---:|---|---|
-| Nhan xet tung anh CARLA va nhan | 35 | 32 | PASS/PARTIAL | 30 frame RGB/overlay, object so sanh va de xuat rieng |
-| Tong ket lo va de xuat kich ban | 15 | 14 | PASS/PARTIAL | Co 3 van de lap lai, nghiem trong, thieu va 5 de xuat |
-| 20-30 anh AI | 15 | 0 | BLOCKED | Khong co tool thuc te; 0 anh trong `ai_images/` |
-| Box person/car/bus | 25 | 0 | BLOCKED | Khong co anh/box/XML |
-| AI report | 10 | 5 | PARTIAL | Prompt, thong tin, so lieu that, so sanh va blocker day du; model thuc te khong duoc sinh |
-| **Tong** | **100** | **51** | **PARTIAL** | CARLA dat 46/50; AI+annotation vay bang 0/40; report 5/10 |
-
-Ghi chu: self-score khong cong diem maximum cho muc khong co bang chung. Diem CARLA khong dat 50/50 hoan toan vi mat mot thong tin pitch/rain cụ thể trong tung frame can manual confirmation.
-
-## FAIL/PARTIAL/BLOCKED va cach giai quyet
-
-1. **Synthetic AI - BLOCKED**
-   - Nguyen nhan: khong co cong cu text-to-image or uploaded checkpoint trong session.
-   - Yeu cau thieu: nguoi dung/servie ben ngoai tao 25 anh G1-G5.
-   - Hanh dong tiep theo: chon model duoc phep, sinh 5 anh moi nhom, ghi seed/step/sampler/model, tai anh vao `ai_images/`.
-2. **Bounding box/XML - BLOCKED**
-   - Nguyen nhan: box and XML cannot exist without real AI images.
-   - Yeu cau thieu: anh AI da duoc chot.
-   - Hanh dong tiep theo: chay `python scripts/label_ai.py`, visual label, tai XML.
-3. **Model report - PARTIAL**
-   - Nguyen nhan: khong co model thuc te.
-   - Yeu cau thieu: real model ID/version/tool/parameters.
-   - Hanh dong tiep theo: thay thong tin placeholder/barrier bang metadata that sau khi sinh.
-
-## Luong nộp
-
-No commit/push duoc thuc hien.
-
-Lenh kiem tra cua nguoi dung:
-
-```powershell
-git --no-pager status
-git --no-pager diff --stat
-git --no-pager diff --check
-git --no-pager diff -- report/carla_review.md report/ai_images.md report/phase1_repository_audit.md report/final_quality_assurance.md
-```
-
-Lenh nộp sau khi nguoi dung tuan thu ban kich va hoan thanh anh AI:
-
-```powershell
-git add -A
-git diff --cached --stat
-git commit -m "Nop bai Day 17"
-git push
-```
+Không có API key, token, checkpoint model hay ảnh bị loại trong thư mục nộp. Không commit hoặc push được thực hiện.

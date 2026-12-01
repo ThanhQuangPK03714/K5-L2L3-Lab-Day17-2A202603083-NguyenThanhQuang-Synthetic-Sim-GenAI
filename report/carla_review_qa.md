@@ -1,13 +1,22 @@
-# QA b?o c?o CARLA
+# Kiểm định độc lập báo cáo CARLA
 
-Sinh vi?n: Nguy?n Thanh Quang ? 2A202603083
+Sinh viên: **Nguyễn Thanh Quang · 2A202603083**
 
-- S? ?nh theo danh s?ch review v? overlay: **30/30**.
-- M?i m?c c? ?nh RGB, overlay, hi?n tr?ng, nh?n x?t nh?n v? ?? xu?t k?ch b?n: **30/30**.
-- K?ch th??c RGB/overlay: 960?540; t?n kh?p danh s?ch `objects.json`.
-- ?? ki?m tra to?n b? 30 instance mask v? semantic mask. T?a ?? bbox XYWH bao ??ng pixel instance; s? pixel instance kh?p `visible_pixels`; gi? tr? semantic kh?p class. Sai l?ch: **0**.
-- Visibility bus t?nh tr?c ti?p t? JSON: min **0.660** (`ba18d40f.png`), max **0.999**. Visibility person c? box: min **0.999**, max **1.000**. Car c? box: min **0.001**, max **1.000**. Tr?n m?i instance (k? c? kh?ng c? pixel nh?n th?y): min **0.000**, max **1.000**.
-- S? box nh?n th?y: **76** (bus 30, person 32, car 14).
-- ?? s?a nh?n x?t sai v? min visibility, suy lu?n kh?ng c? b?ng ch?ng v? chi?u cao camera/m?a, thu?t ng? l?i v? khuy?n ngh? s?a ground truth. D? li?u g?c kh?ng ??i.
+## Phạm vi và phương pháp
 
-**K?t lu?n rubric CARLA:** PASS v? ?? ph? v? ??i chi?u nh?n; ?i?m cu?i c?ng do gi?ng vi?n quy?t ??nh. RGB cho th?y m?t ???ng ph?n s?ng nh?ng kh?ng x?c nh?n ???c l??ng m?a 42 hay kho?ng c?ch m?t c?a xe.
+Đối chiếu 30 ảnh trong `labels_carla/objects.json` với RGB, overlay, instance mask và semantic mask chính thức. Tính lại pixel nhìn thấy, bounding box XYWH và lớp semantic từ mảng mask; không dùng `data/class_pack/road/qc/v1.json` và không ghi vào ảnh hoặc nhãn gốc.
+
+## Kết quả
+
+- 30/30 RGB, overlay, instance mask và semantic mask tồn tại, kích thước khớp 960×540.
+- Báo cáo có đúng 30 mục; mỗi mục có **Hiện trạng**, **Nhận xét nhãn** và **Cần cải thiện kịch bản**.
+- 533 instance records trong JSON; 76 instance có pixel/box nhìn thấy.
+- 76 box nhìn thấy: 30 `bus`, 32 `person`, 14 `car`.
+- Tính lại trên 30 ảnh cho thấy **0 sai khác** ở instance pixel, box XYWH và semantic class.
+- Có 8 box nhìn thấy có một cạnh dưới 20 px; nhỏ nhất là car id=2 tại `cac46a37.png`, 3×3 px, visibility 0,002. Các box này thuộc ground truth nguồn và không bị xóa.
+- Visibility bus nhỏ nhất 0,660 (`ba18d40f.png`). Visibility là tỷ lệ pixel được nhìn thấy theo metadata, không đo độ sáng hay khả năng nhận diện.
+- Ground truth CARLA không có depth/LiDAR; ảnh đơn không chứng minh chính xác lượng mưa, tốc độ hay khoảng cách vật thể. Các giới hạn này đã nêu trong review.
+
+## Kết luận
+
+Đối chiếu mask và box đạt kiểm tra cấu trúc, không phát hiện sai khác pixel. Báo cáo giữ nguyên dữ liệu gốc và phân biệt số đo metadata với quan sát ảnh. Điểm rubric cuối cùng do giảng viên quyết định.
