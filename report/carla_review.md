@@ -1,347 +1,333 @@
-# Report review lo anh CARLA
+# Đánh giá lô ảnh CARLA
 
-Sinh vien: **Nguyen Thanh Quang - 2A202603083**
+Sinh viên: **Nguyễn Thanh Quang – 2A202603083**
 
-Kich ban: [S-01](../SCENARIO.md), nguoi bang qua duong truoc xe buyt, dem mua. Moi ket luan duoc doi chieu voi anh RGB va [overlay nhan](../labels_carla/README.md); `objects.json` chi duoc dung de kiem tra box, lop va visibility.
+## Phương pháp và giới hạn
+
+Đã xem 30 cặp RGB/overlay, đối chiếu `labels_carla/objects.json`, kiểm tra pixel của cả 30 instance mask và semantic mask. Box dùng `[x, y, rộng, cao]`, bao phần nhìn thấy. Visibility được đọc từ JSON; kiểm chứng tử số bằng mask. Không có ảnh đối tượng không che để tính lại mẫu số độc lập, vì vậy không tuyên bố đã tái tạo tỷ số visibility. Không dùng nhãn cũ `v1.json`.
+
+S-01 yêu cầu chập tối, mưa 42, buýt gần ngang đường và người đi trước xe. Ảnh thể hiện trời tối, đường phản sáng và buýt/người, nhưng không chứng minh được mức mưa, khoảng cách mét, tốc độ hay chiều cao camera. Quan sát ảnh đơn không xác nhận chuyển động. Bánh buýt có cảm giác nổi ở nhiều frame; cần kiểm tra transform và tiếp xúc mặt đường trong lần mô phỏng sau.
 
 ## 01. 0043cbf5.png
 
-![RGB 0043cbf5](../data/class_pack/road/qc/rgb/0043cbf5.png)
+![RGB 0043cbf5.png](../data/class_pack/road/qc/rgb/0043cbf5.png)
 
-![Nhan 0043cbf5](../labels_carla/overlay/0043cbf5.png)
+![Overlay 0043cbf5.png](../labels_carla/overlay/0043cbf5.png)
 
-- Hien trang: Chieu dem/chieu sang do thi; mat duong uot, co dac diem phan xa. Xe buyt chiem rong tu 224 den 803 px va gap gan nhu toan tam nhin; nguoi di bo dang o phia ben phai xe buyt, khong bi che toan bo. Ground truth cho person tai [528,208,42,128], visibility 1.0.
-- Nhận xét nhãn: Xe buyt co box [224,73,579,242], visibility 0.986 va mask tren overlay phu hop voi than xe; person box om sat nguoi thay ra va dung lop. Khong xac minh thay vat the visible bi thieu nhan; cac instance car/person visibility 0 trong JSON la che hoac ngoai khung va box null, phu hop quy tac khong box.
-- Can cai thien kich ban: Tang so frame o hang ngang day mau tu 0.5-1.5 m de ghi nguoi dan lop ra khoi vien che xe buyt.
+- **Hiện trạng:** Tòa nhà bo góc bên trái; người ở trước nửa phải thân buýt, phía trên vạch làn trắng. Buýt gần ngang đường, bánh và bóng tiếp xúc chưa thuyết phục. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [224, 73, 579, 242], visibility 0.986; person id=3: box [528, 208, 42, 128], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Lấy chuỗi người đi từ sau mép phải buýt ra đường với bước vị trí 0,25 m, thay vì chỉ người đã lộ toàn thân. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 02. 097fbf54.png
 
-![RGB 097fbf54](../data/class_pack/road/qc/rgb/097fbf54.png)
+![RGB 097fbf54.png](../data/class_pack/road/qc/rgb/097fbf54.png)
 
-![Nhan 097fbf54](../labels_carla/overlay/097fbf54.png)
+![Overlay 097fbf54.png](../labels_carla/overlay/097fbf54.png)
 
-- Hien trang: Anh dem mua, xe buyt lon o giua, nguoi o ben phai xuat hien to hon va cach danh may 620 px. Xe buyt chiem 659 px chieu rong, mat duong uot va co it traffic visible.
-- Nhận xét nhãn: Box bus [96,52,659,271], person [620,207,48,145]; ca hai cung cap semngment va visibility 0.938/1.0. Phan box khong che tot than xe? Overlay cho thay bus duoc label day du; person box canh sat, khong co loi xac minh.
-- Can cai thien kich ban: Dua them mot car nho o khoang cach trung tam o mat cat truoc cam va mot pedestrian thu hai cach person chinh 2-3 m de tang bien the giao thong.
+- **Hiện trạng:** Cây bên trái che một phần thân buýt; tường đá bên phải sát đầu xe. Người đứng trước bánh phía phải, nền đường phản sáng mạnh. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [96, 52, 659, 271], visibility 0.938; person id=3: box [620, 207, 48, 145], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch buýt khỏi vỉa hè 0,5–1 m và giữ khoảng cách cây để phân biệt che bởi cây với che bởi xe. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 03. 1351ff43.png
 
-![RGB 1351ff43](../data/class_pack/road/qc/rgb/1351ff43.png)
+![RGB 1351ff43.png](../data/class_pack/road/qc/rgb/1351ff43.png)
 
-![Nhan 1351ff43](../labels_carla/overlay/1351ff43.png)
+![Overlay 1351ff43.png](../labels_carla/overlay/1351ff43.png)
 
-- Hien trang: Canh dem mua; nguoi nhin duoc o giua ben phai, duoi chan xe buyt cach khoang? Xe buyt gần trục giua va che lon canh tren.
-- Nhận xét nhãn: Bus [133,75,569,240], visibility 0.987; person [394,210,40,120], visibility 0.999. Box person om ủng ửng than nguoi va khong qua lon. Khong thay object visible bi thieu label tren overlay.
-- Can cai thien kich ban: Them mot frame voi person dichuyen sang trai qua diem giua xe buyt va lane de cover duong bi che 100-200 px.
+- **Hiện trạng:** Đường rộng với nhiều cột đèn; người trước phần giữa thân buýt, bên trái tâm ảnh. Vệt phản sáng kéo dài trên mặt đường. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [133, 75, 569, 240], visibility 0.987; person id=3: box [394, 210, 40, 120], visibility 0.999. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Thay vị trí người theo ba điểm ngang thân xe, cách nhau 1 m; bổ sung bước vừa ló khỏi đầu xe. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 04. 1ec8b76a.png
 
-![RGB 1ec8b76a](../data/class_pack/road/qc/rgb/1ec8b76a.png)
+![RGB 1ec8b76a.png](../data/class_pack/road/qc/rgb/1ec8b76a.png)
 
-![Nhan 1ec8b76a](../labels_carla/overlay/1ec8b76a.png)
+![Overlay 1ec8b76a.png](../labels_carla/overlay/1ec8b76a.png)
 
-- Hien trang: Canh ban dem tai duong rong, person o ben trai; mot xe con tai biên phai [774,227,129,39] duoc quan sat. Xe buyt chiem canh giua.
-- Nhận xét nhãn: Bus va person co box sat; car ben phai box 129x39, visibility 1.0 va phu hop voi vat visible nho. Nhung box car chiem mot khoi rat thap; tren anh, day la hinh hop ly cho xe xa.
-- Can cai thien kich ban: Them xe con o ba khoang cach khac va giu person crossing o khung giua de danh gia box nho/xa.
+- **Hiện trạng:** Cây lớn ở tiền cảnh trái, người cạnh bánh sau buýt; xe đỏ hiện rõ bên phải sát tường. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [175, 86, 533, 230], visibility 0.926; person id=3: box [264, 200, 44, 123], visibility 1.000; car id=16: box [774, 227, 129, 39], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch người ngang 0,3 m mỗi frame quanh thân cây để có cặp trước/sau che khuất. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 05. 2b359456.png
 
-![RGB 2b359456](../data/class_pack/road/qc/rgb/2b359456.png)
+![RGB 2b359456.png](../data/class_pack/road/qc/rgb/2b359456.png)
 
-![Nhan 2b359456](../labels_carla/overlay/2b359456.png)
+![Overlay 2b359456.png](../labels_carla/overlay/2b359456.png)
 
-- Hien trang: Xe buyt rat lon va gan camera, chiem tu 20 den 733 px. Person o giua, xap xi 409 px; mat duong uot; mot doi tuong car rat can duoi bang [444,295,77,5], chi visibility 0.012.
-- Nhận xét nhãn: Bus va person hop ly. Box car 77x5 co dien tich 385 px va co the khong dat nguong 20x20 neu tien hanh filter; khong danh dau la nhan sai vi box khop phan nhin thay rat mong.
-- Can cai thien kich ban: Tang muc visible cua xe phia truoc den 20-30% va bo mot frame qua nho neu muc dich tao train set clean.
+- **Hiện trạng:** Buýt rất lớn gần mép trái; người đứng trước giữa thân xe; chậu cây ở vỉa hè phải. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [20, 25, 713, 316], visibility 0.987; person id=3: box [409, 205, 46, 156], visibility 0.999; car id=4: box [444, 295, 77, 5], visibility 0.012. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Có 1 box với một cạnh <20 px; chỉ lọc ở bản dẫn xuất phục vụ huấn luyện, không sửa nhãn gốc. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Lùi buýt 2 m và dịch xe bị che sang bên 1 m để tăng phần xe con nhìn thấy. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 06. 316d1bd3.png
 
-![RGB 316d1bd3](../data/class_pack/road/qc/rgb/316d1bd3.png)
+![RGB 316d1bd3.png](../data/class_pack/road/qc/rgb/316d1bd3.png)
 
-![Nhan 316d1bd3](../labels_carla/overlay/316d1bd3.png)
+![Overlay 316d1bd3.png](../labels_carla/overlay/316d1bd3.png)
 
-- Hien trang: Dem mua; xe buyt o giua-trai; nguoi di bo ben phai; khoang canh giua person va xe buyt khoang mot lane.
-- Nhận xét nhãn: Bus [180,69,628,255] va person [560,208,44,138] co box chinh xac, visibility gan 1.0. Khong thay person thieu nhan hoac class nham.
-- Can cai thien kich ban: Cho person quay nguoc ve camera va di 5-8 px/frame de tao goc nhin va hanh vi dao nguoc.
+- **Hiện trạng:** Đường cong nhẹ, nhà trắng và lan can bên phải; người trước nửa phải buýt. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [180, 69, 628, 255], visibility 0.985; person id=3: box [560, 208, 44, 138], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Lấy thêm yaw buýt 70°, 80°, 90° so với hướng camera để giảm lặp dáng ngang. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 07. 3c3a5540.png
 
-![RGB 3c3a5540](../data/class_pack/road/qc/rgb/3c3a5540.png)
+![RGB 3c3a5540.png](../data/class_pack/road/qc/rgb/3c3a5540.png)
 
-![Nhan 3c3a5540](../labels_carla/overlay/3c3a5540.png)
+![Overlay 3c3a5540.png](../labels_carla/overlay/3c3a5540.png)
 
-- Hien trang: Xe buyt o giua, person ben phai la vat the trung tam. Co mot car sat goc duoi ben trai va mot car o trung tam da bi che manh.
-- Nhận xét nhãn: Box car [428,283,82,18] chi co 18.3% visibility va [0,233,207,71] phu hop phan xe visible. Khong co box person lech.
-- Can cai thien kich ban: Giup frame co it nhieu box sieu nho bang cach dinh huong xe con o trung tam va tang khoang cach 2-3 m.
+- **Hiện trạng:** Xe con bị cắt tại mép trái, một dải xe con nằm dưới buýt; người trước giữa xe. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [265, 88, 554, 228], visibility 0.986; person id=3: box [500, 211, 38, 119], visibility 1.000; car id=7: box [428, 283, 82, 18], visibility 0.183; car id=12: box [0, 233, 207, 71], visibility 0.935. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Có 1 box với một cạnh <20 px; chỉ lọc ở bản dẫn xuất phục vụ huấn luyện, không sửa nhãn gốc. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch camera sang trái/phải 0,5 m để tạo mức cắt biên khác nhau cho xe con. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 08. 40394169.png
 
-![RGB 40394169](../data/class_pack/road/qc/rgb/40394169.png)
+![RGB 40394169.png](../data/class_pack/road/qc/rgb/40394169.png)
 
-![Nhan 40394169](../labels_carla/overlay/40394169.png)
+![Overlay 40394169.png](../labels_carla/overlay/40394169.png)
 
-- Hien trang: Dem chap toi, nguoi o ben trai than xe buyt; box person 49x138. Mot car chi nhin mot mep nho o duoi bus.
-- Nhận xét nhãn: Person va bus dat visibility gan 1/0.986. Car box [240,286,38,9], visibility 0.031 la box mong va duoc che. Quan sat khong thay thieu nhan tren vat visible lon.
-- Can cai thien kich ban: Tang car visibility hoac xoá frame neu muc dich giu min box; them mot xe con co dien hinh.
+- **Hiện trạng:** Trong hầm có cột lớn bên trái, tường gạch sáng bên phải; người trước bánh trái buýt. Không thể thấy trực tiếp mưa dưới mái. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [190, 68, 606, 260], visibility 0.986; car id=2: box [240, 286, 38, 9], visibility 0.031; person id=3: box [272, 208, 49, 138], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Có 1 box với một cạnh <20 px; chỉ lọc ở bản dẫn xuất phục vụ huấn luyện, không sửa nhãn gốc. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Bổ sung cặp ảnh ngoài cửa hầm 5 m và trong hầm 5 m để đánh giá chuyển sáng. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 09. 4cdef839.png
 
-![RGB 4cdef839](../data/class_pack/road/qc/rgb/4cdef839.png)
+![RGB 4cdef839.png](../data/class_pack/road/qc/rgb/4cdef839.png)
 
-![Nhan 4cdef839](../labels_carla/overlay/4cdef839.png)
+![Overlay 4cdef839.png](../labels_carla/overlay/4cdef839.png)
 
-- Hien trang: Buýt lon o giua; person o ben phai giua khung; muot mat duong va mang anh mua.
-- Nhận xét nhãn: Bus box [107,52,614,275], person [506,209,43,133], ca hai ro rang tren overlay. Visibility person 1.0 va box khong khong co phan du thua dang ke.
-- Can cai thien kich ban: De day person che mot doan nho sau xe buyt roi cho la out of occlusion; can 6-10 frame lien tiep.
+- **Hiện trạng:** Nhà trắng có ô cửa bên phải và trụ gạch sát lề; người ở trước nửa phải xe. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [107, 52, 614, 275], visibility 0.988; person id=3: box [506, 209, 43, 133], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch tuyến người 1 m về phía đầu buýt để quan sát ranh giới che thay vì chỉ nền thân xe. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 10. 506e3c94.png
 
-![RGB 506e3c94](../data/class_pack/road/qc/rgb/506e3c94.png)
+![RGB 506e3c94.png](../data/class_pack/road/qc/rgb/506e3c94.png)
 
-![Nhan 506e3c94](../labels_carla/overlay/506e3c94.png)
+![Overlay 506e3c94.png](../labels_carla/overlay/506e3c94.png)
 
-- Hien trang: Anh dem uoc luong; xe buyt dai va sat camera; nguoi dung o ben trai giua va duong ben duoi uot.
-- Nhận xét nhãn: Bus 604x255 va person 45x129. Person box cover full visible height; visibility 1.0. Nhan khong thay sai lop.
-- Can cai thien kich ban: Them mot xe con ngang lane person de tao dog-to-crossing va khong lam meo cam pixel.
+- **Hiện trạng:** Đường cong, đảo cỏ bên phải, người trước bánh sau buýt. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [122, 67, 604, 255], visibility 0.980; person id=3: box [318, 210, 45, 129], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Giữ bán kính đường cong, lấy yaw camera −10°, 0°, 10° để đa dạng phối cảnh crossing. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 11. 5b7d2bfe.png
 
-![RGB 5b7d2bfe](../data/class_pack/road/qc/rgb/5b7d2bfe.png)
+![RGB 5b7d2bfe.png](../data/class_pack/road/qc/rgb/5b7d2bfe.png)
 
-![Nhan 5b7d2bfe](../labels_carla/overlay/5b7d2bfe.png)
+![Overlay 5b7d2bfe.png](../labels_carla/overlay/5b7d2bfe.png)
 
-- Hien trang: Xe buyt gan trung tam, person ben phai theo huong ngang; anh co anh sang va mat duong co phan xa.
-- Nhận xét nhãn: Bus [157,78,544,239], person [479,212,38,115], visibility 0.989 va 1.0. Box person sat vat va bus box gom rong canh thuc te.
-- Can cai thien kich ban: Dich person sang ben trai qua khung xe buyt va tang toc do walking 0.5 m/s de tao vector di chuyen.
+- **Hiện trạng:** Tường gạch, cây và cột đèn bên phải; người trước nửa phải thân xe. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [157, 78, 544, 239], visibility 0.989; person id=3: box [479, 212, 38, 115], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Thử tốc độ đi bộ 0,8/1,2/1,6 m/s và giữ nhịp lấy mẫu 0,2 s để có nhiều tư thế. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 12. 6274601d.png
 
-![RGB 6274601d](../data/class_pack/road/qc/rgb/6274601d.png)
+![RGB 6274601d.png](../data/class_pack/road/qc/rgb/6274601d.png)
 
-![Nhan 6274601d](../labels_carla/overlay/6274601d.png)
+![Overlay 6274601d.png](../labels_carla/overlay/6274601d.png)
 
-- Hien trang: Canh dem, xe buyt chiem gan 680 px va nguoi o ben trai muon tien ra tu vien che. Nhieu doi tuong phia sau buyt box null khong visible.
-- Nhận xét nhãn: Person box [242,204,52,146] va bus [46,32,680,302] visible/hop ly. Khong co bang chung nhan thieu cho vat visible.
-- Can cai thien kich ban: Tao them 3-5 frame person lon mot nua va mot ben side walk, bo sung ca scene che-day.
+- **Hiện trạng:** Buýt gần mép trái, nhà nhiều tầng bên phải; người đứng trước bánh sau. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [46, 32, 680, 302], visibility 0.978; person id=3: box [242, 204, 52, 146], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch người từ sau đuôi ra trước xe theo bước 0,2 m và giữ các frame che 25/50/75%. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 13. 659549ba.png
 
-![RGB 659549ba](../data/class_pack/road/qc/rgb/659549ba.png)
+![RGB 659549ba.png](../data/class_pack/road/qc/rgb/659549ba.png)
 
-![Nhan 659549ba](../labels_carla/overlay/659549ba.png)
+![Overlay 659549ba.png](../labels_carla/overlay/659549ba.png)
 
-- Hien trang: Person o ben phai giua; co mot xe nho o duoi va mot xe 23x29 voi chi 26.5% visibility ben trai. Xe buyt trung tam va mat duong uot.
-- Nhận xét nhãn: Person va bus hop ly; hai box car rat nho/che o duoi va visibility 0.028/0.265. Khong thay nhan sai lop. Box 23x29 nen duoc review truc quan de tranh keep too small.
-- Can cai thien kich ban: Dat mot xe con xa nhung visible hon va remove cac box duoi 20 px neu filter clean.
+- **Hiện trạng:** Tường đá bên phải có vùng đèn sáng; hai phần xe con rất nhỏ phía trái/dưới buýt. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [242, 94, 533, 216], visibility 0.989; car id=2: box [256, 284, 80, 6], visibility 0.028; person id=3: box [513, 221, 36, 113], visibility 1.000; car id=17: box [222, 235, 23, 29], visibility 0.265. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Có 1 box với một cạnh <20 px; chỉ lọc ở bản dẫn xuất phục vụ huấn luyện, không sửa nhãn gốc. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Đưa xe con lệch trái thêm 1 m để tăng kích thước phần nhìn thấy, giữ một ca che nặng riêng. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 14. 6b3f55f3.png
 
-![RGB 6b3f55f3](../data/class_pack/road/qc/rgb/6b3f55f3.png)
+![RGB 6b3f55f3.png](../data/class_pack/road/qc/rgb/6b3f55f3.png)
 
-![Nhan 6b3f55f3](../labels_carla/overlay/6b3f55f3.png)
+![Overlay 6b3f55f3.png](../labels_carla/overlay/6b3f55f3.png)
 
-- Hien trang: Xe buyt lon o giua; person o ben trai giua; mot xe con o canh phai duoc quan sat va person khong bi che.
-- Nhận xét nhãn: Bus/person/car box lan luot 615x263, 48x140, 181x59 va visibility cao. Box xe ben phai khop phan visible.
-- Can cai thien kich ban: Tang number of vehicles in right lane va giu person crossing center to cover occlusion and traffic density.
+- **Hiện trạng:** Xe đỏ bên phải bị cắt bởi biên ảnh; người trước nửa trái thân buýt. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [130, 66, 615, 263], visibility 0.987; person id=3: box [354, 208, 48, 140], visibility 1.000; car id=14: box [779, 227, 181, 59], visibility 0.968. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch xe đỏ vào khung 1,5 m, tạo cặp đầy đủ/cắt biên để tách truncation khỏi occlusion. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 15. 72f550e0.png
 
-![RGB 72f550e0](../data/class_pack/road/qc/rgb/72f550e0.png)
+![RGB 72f550e0.png](../data/class_pack/road/qc/rgb/72f550e0.png)
 
-![Nhan 72f550e0](../labels_carla/overlay/72f550e0.png)
+![Overlay 72f550e0.png](../labels_carla/overlay/72f550e0.png)
 
-- Hien trang: Person o ben phai rat ro, xe buyt chiem trung tam; mat duong uot, khong co xe con lon visible.
-- Nhận xét nhãn: Person [650,211,38,122], visibility 0.999 va bus [175,86,564,230], visibility 0.981. Box person va bus gom vat and khong du thua dang ke.
-- Can cai thien kich ban: Them mot xe con ve canh truyen va nguoi thu hai gan person goc ben phai de tang occupancy.
+- **Hiện trạng:** Người sát đầu buýt bên phải, tường đá dài ở hậu cảnh; gần như không có xe con rõ. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [175, 86, 564, 230], visibility 0.981; person id=3: box [650, 211, 38, 122], visibility 0.999. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Lấy bước người 0,15 m quanh đầu xe để tạo ca vừa ló ra và ca nhìn thấy hoàn toàn. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 16. 8a6f0943.png
 
-![RGB 8a6f0943](../data/class_pack/road/qc/rgb/8a6f0943.png)
+![RGB 8a6f0943.png](../data/class_pack/road/qc/rgb/8a6f0943.png)
 
-![Nhan 8a6f0943](../labels_carla/overlay/8a6f0943.png)
+![Overlay 8a6f0943.png](../labels_carla/overlay/8a6f0943.png)
 
-- Hien trang: Co hai person visible, mot ben phai gan xe buyt va mot sat rìa phai khung. Xe buyt giua va mat duong uot.
-- Nhận xét nhãn: Box person thu hai [759,187,53,187] lon hon nhan vat thong thuong vi gan camera. Box nay khop person visible va khong nham class.
-- Can cai thien kich ban: Dat hai person mot cach tuong minh: mot nguoi dung, mot nguoi bang qua de cover hanh vi crossing va khoang cach.
+- **Hiện trạng:** Hai người ở phía phải: người chính sát bánh xe và người áo xanh gần ghế/vỉa hè. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [142, 61, 629, 271], visibility 0.978; person id=3: box [604, 207, 48, 145], visibility 0.999; person id=7: box [759, 187, 53, 187], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Cho người thứ hai đứng yên và người chính đi ngang, khoảng cách 1/2/3 m để tránh lẫn instance. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 17. 8ebd5b5d.png
 
-![RGB 8ebd5b5d](../data/class_pack/road/qc/rgb/8ebd5b5d.png)
+![RGB 8ebd5b5d.png](../data/class_pack/road/qc/rgb/8ebd5b5d.png)
 
-![Nhan 8ebd5b5d](../labels_carla/overlay/8ebd5b5d.png)
+![Overlay 8ebd5b5d.png](../labels_carla/overlay/8ebd5b5d.png)
 
-- Hien trang: Xe buyt dua rat gan camera va chiem khung lon; person o ben trai va dang bang qua mat truoc xe buyt.
-- Nhận xét nhãn: Bus [139,39,656,298], person [278,206,53,148], visibility 0.984/1.0. Bus box bao gom body visible; khong thay box du.
-- Can cai thien kich ban: Keo xe buyt cach camera 12-14 m thay vi 10-12 m de person va lane khong bi che qua 70%.
+- **Hiện trạng:** Nhà thấp mái ngói, buýt lớn ở giữa; người trước bánh sau bên trái. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [139, 39, 656, 298], visibility 0.984; person id=3: box [278, 206, 53, 148], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Lùi camera 2 m để giảm kích thước buýt và tăng vùng quan sát đường phía trước. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 18. 96ed17c4.png
 
-![RGB 96ed17c4](../data/class_pack/road/qc/rgb/96ed17c4.png)
+![RGB 96ed17c4.png](../data/class_pack/road/qc/rgb/96ed17c4.png)
 
-![Nhan 96ed17c4](../labels_carla/overlay/96ed17c4.png)
+![Overlay 96ed17c4.png](../labels_carla/overlay/96ed17c4.png)
 
-- Hien trang: Xe buyt chiem 726 px, person giua ben phai. Buổi dem mua co phan sang xa va canh duong day du.
-- Nhận xét nhãn: Box bus 726x292 va person 52x163, ca hai chinh xac. Person co height lon vi gan camera; khong thay occlusion khong duoc label.
-- Can cai thien kich ban: Them mot cut scene ca person va xe con o khoang cach xa de box person khac kich thuoc.
+- **Hiện trạng:** Buýt chiếm gần hết bề ngang, người trước nửa phải; hàng rào cây bên phải và mũi tên trên đường. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [102, 46, 726, 292], visibility 0.986; person id=3: box [530, 205, 52, 163], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Lấy khoảng cách buýt 10/12/16 m để đa dạng kích thước người và xe. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 19. 9aa52ae6.png
 
-![RGB 9aa52ae6](../data/class_pack/road/qc/rgb/9aa52ae6.png)
+![RGB 9aa52ae6.png](../data/class_pack/road/qc/rgb/9aa52ae6.png)
 
-![Nhan 9aa52ae6](../labels_carla/overlay/9aa52ae6.png)
+![Overlay 9aa52ae6.png](../labels_carla/overlay/9aa52ae6.png)
 
-- Hien trang: Person o giua-trai canh tram xe buyt, duong uot va camera thap hon 1.6 m theo scenario.
-- Nhận xét nhãn: Person box [501,210,27,126], visibility 1.0; box nho chieu rong nhung cao gan 126 px va sat vat. Bus [215,80,582,237] fit.
-- Can cai thien kich ban: Goi mot frame person o goc trai va mot frame o goc phai va giu chieu cao pixel de test horizontal variation.
+- **Hiện trạng:** Giao lộ có đèn tín hiệu đỏ; người gần giữa ảnh trước thân buýt. Không suy ra chiều cao camera từ ảnh đơn. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [215, 80, 582, 237], visibility 0.988; person id=3: box [501, 210, 27, 126], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Thêm trạng thái tín hiệu đỏ/xanh có kiểm soát, giữ đường đi người để kiểm tra ngữ cảnh giao lộ. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 20. a126bc19.png
 
-![RGB a126bc19](../data/class_pack/road/qc/rgb/a126bc19.png)
+![RGB a126bc19.png](../data/class_pack/road/qc/rgb/a126bc19.png)
 
-![Nhan a126bc19](../labels_carla/overlay/a126bc19.png)
+![Overlay a126bc19.png](../labels_carla/overlay/a126bc19.png)
 
-- Hien trang: Xe buyt o giua, person o ben phai cach mot khoang ro rang. Duong dem co nguon sang va phan xa nho.
-- Nhận xét nhãn: Bus [150,63,594,258] va person [583,209,41,128], visibility 0.986/1.0. Box khong co overlap loi va lop dung.
-- Can cai thien kich ban: Tao mot frame person dang re vao lane thay vi walking ngang, giu bus bus fixed 10-12 m.
+- **Hiện trạng:** Dưới cầu với dầm trần, trụ bê tông và chân gạch bên phải; người trước đầu buýt. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [150, 63, 594, 258], visibility 0.986; person id=3: box [583, 209, 41, 128], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Chuyển buýt ra khỏi vùng dầm che sáng 3 m để tạo cặp sáng/tối cùng bố cục. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 21. a3cc7d29.png
 
-![RGB a3cc7d29](../data/class_pack/road/qc/rgb/a3cc7d29.png)
+![RGB a3cc7d29.png](../data/class_pack/road/qc/rgb/a3cc7d29.png)
 
-![Nhan a3cc7d29](../labels_carla/overlay/a3cc7d29.png)
+![Overlay a3cc7d29.png](../labels_carla/overlay/a3cc7d29.png)
 
-- Hien trang: Person ben trai duong; mot xe con co box lon o ben trái [49,234,129,77] va mot box car 6x2 duoi dem. Xe buyt chiem hau het giua.
-- Nhận xét nhãn: Box person va bus dung; car low visibility 0.001 va car large 0.58 la xac minh truc quan. Box 6x2 nen bi kiem tra chieu size.
-- Can cai thien kich ban: Xoa car qua nho khoi ground truth hoac tang size bang cach gan xe lai; add car side lane tai 20-30 m.
+- **Hiện trạng:** Xe đen ở trái bị buýt che một phần; người trước bánh sau; nền là tường và cầu. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [161, 60, 687, 271], visibility 0.985; car id=2: box [307, 294, 6, 2], visibility 0.001; person id=3: box [255, 206, 54, 154], visibility 1.000; car id=4: box [49, 234, 129, 77], visibility 0.580. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Có 1 box với một cạnh <20 px; chỉ lọc ở bản dẫn xuất phục vụ huấn luyện, không sửa nhãn gốc. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch xe đen sang trái 0,5/1 m để phân tầng visibility và tránh chỉ giữ xe lộ rất ít. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 22. aa16401a.png
 
-![RGB aa16401a](../data/class_pack/road/qc/rgb/aa16401a.png)
+![RGB aa16401a.png](../data/class_pack/road/qc/rgb/aa16401a.png)
 
-![Nhan aa16401a](../labels_carla/overlay/aa16401a.png)
+![Overlay aa16401a.png](../labels_carla/overlay/aa16401a.png)
 
-- Hien trang: Xe buyt ben trong khung co visibility thap nhat trong lo (0.862) do mot phan co the bi che, person ben phai still visible.
-- Nhận xét nhãn: Bus [230,74,552,249] va person [574,208,44,137] co box; bus visibility 0.862 phan anh che that. Khong thay box thieu vat visible lon.
-- Can cai thien kich ban: Them mot xe con che mot canh cua bus va mot frame sau xe buyt loan co 2 person.
+- **Hiện trạng:** Cột hầm che phần đuôi buýt bên trái; người trước nửa phải xe. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [230, 74, 552, 249], visibility 0.862; person id=3: box [574, 208, 44, 137], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch camera ngang 0,25/0,5 m qua cột để đo thay đổi visibility bus; không gán mức thấp nhất cho ảnh này. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 23. b5167bd2.png
 
-![RGB b5167bd2](../data/class_pack/road/qc/rgb/b5167bd2.png)
+![RGB b5167bd2.png](../data/class_pack/road/qc/rgb/b5167bd2.png)
 
-![Nhan b5167bd2](../labels_carla/overlay/b5167bd2.png)
+![Overlay b5167bd2.png](../labels_carla/overlay/b5167bd2.png)
 
-- Hien trang: Xe buyt full front va person giua ben phai; canh bang mot lane ben duoi, mau sac va phan xa.
-- Nhận xét nhãn: Bus [159,51,683,282], person [485,206,49,153], visibility 0.984/1.0. Box phu hop ca hai, khong co class sai.
-- Can cai thien kich ban: Dich person sang hai biên khung: mot lan ben trai va mot lan ben phai, giu thong tin che khuoc.
+- **Hiện trạng:** Cầu/dầm phía trên, hàng cây bên trái và nhà nhiều tầng bên phải; người trước giữa thân xe. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [159, 51, 683, 282], visibility 0.984; person id=3: box [485, 206, 49, 153], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Thay khoảng cách người đến camera 6/8/10 m để đa dạng box mà vẫn giữ cùng nền cầu. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 24. ba18d40f.png
 
-![RGB ba18d40f](../data/class_pack/road/qc/rgb/ba18d40f.png)
+![RGB ba18d40f.png](../data/class_pack/road/qc/rgb/ba18d40f.png)
 
-![Nhan ba18d40f](../labels_carla/overlay/ba18d40f.png)
+![Overlay ba18d40f.png](../labels_carla/overlay/ba18d40f.png)
 
-- Hien trang: Bus co visibility 0.66 thap nhat trong lo sau mot phan che khuc? Person o ben trai van ro. Mat duong uot va anh sang khoi quang.
-- Nhận xét nhãn: Bus box [109,59,628,274] co the bao full geometric box ma visibility moi 66%; person [304,207,53,150] visibility 1.0. Khong co loi box person.
-- Can cai thien kich ban: Neu muc tieu che tung phan, keep frame va add 2 frame truoc/sau bus parted; neu muc tieu clean, tang buoc cam va giam occluder.
+- **Hiện trạng:** Cột lớn che giữa thân buýt; người rất tối trước chân cột, xe vẫn lộ ở hai bên. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [109, 59, 628, 274], visibility 0.660; person id=3: box [304, 207, 53, 150], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch người khỏi bóng cột 0,3 m mỗi frame; giữ nguyên một ca tối và thêm ca có đèn rọi để phân tích độ khó. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 25. cac46a37.png
 
-![RGB cac46a37](../data/class_pack/road/qc/rgb/cac46a37.png)
+![RGB cac46a37.png](../data/class_pack/road/qc/rgb/cac46a37.png)
 
-![Nhan cac46a37](../labels_carla/overlay/cac46a37.png)
+![Overlay cac46a37.png](../labels_carla/overlay/cac46a37.png)
 
-- Hien trang: Person ben phai va hai car visible o khung ben duoi: mot box 3x3, mot box 57x36 visibility 0.457. Xe buyt giua.
-- Nhận xét nhãn: Person va bus box hop ly; box car 3x3 qua nho can xem la noise/filter. Car [664,235,57,36] phu hop vat lon hon va visibility. Khong thay thieu object visible.
-- Can cai thien kich ban: Remove 3x3 car trong ground truth hoac gia tang size range bang camera closer; add vehicle o 30-40 m.
+- **Hiện trạng:** Giao lộ có vạch qua đường, người trước đầu buýt; xe con bên phải bị che phần lớn. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [145, 69, 547, 248], visibility 0.987; car id=2: box [294, 283, 3, 3], visibility 0.002; person id=3: box [538, 211, 33, 117], visibility 1.000; car id=6: box [664, 235, 57, 36], visibility 0.457. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Có 1 box với một cạnh <20 px; chỉ lọc ở bản dẫn xuất phục vụ huấn luyện, không sửa nhãn gốc. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Cho xe con lệch phải thêm 1 m; lấy người trên/trước/sau vạch zebra để tránh học nền cố định. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 26. d5f2d73a.png
 
-![RGB d5f2d73a](../data/class_pack/road/qc/rgb/d5f2d73a.png)
+![RGB d5f2d73a.png](../data/class_pack/road/qc/rgb/d5f2d73a.png)
 
-![Nhan d5f2d73a](../labels_carla/overlay/d5f2d73a.png)
+![Overlay d5f2d73a.png](../labels_carla/overlay/d5f2d73a.png)
 
-- Hien trang: Xe buyt o giua; person ben phai; mot car nho tai goc trai [113,230,9,4] nhung visibility 1 trong JSON. Mat duong uot.
-- Nhận xét nhãn: Bus/person/chinh xac. Box car 9x4 co dien tich 36 px va nen filter theo threshold 20x20 do qua mong.
-- Can cai thien kich ban: Bo qua car sieu nho hoac cho xe gan camera hon de dam bao box 20x20 va thuc te.
+- **Hiện trạng:** Dưới hệ dầm cầu sáng, người trước giữa thân xe; dấu mũi tên trên mặt đường. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [211, 52, 654, 279], visibility 0.987; person id=3: box [482, 209, 48, 146], visibility 1.000; car id=4: box [113, 230, 9, 4], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Có 1 box với một cạnh <20 px; chỉ lọc ở bản dẫn xuất phục vụ huấn luyện, không sửa nhãn gốc. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Đưa xe xa bên trái gần hơn theo khoảng cách 40/25/15 m để có box xe đủ kích thước. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 27. dc597ecd.png
 
-![RGB dc597ecd](../data/class_pack/road/qc/rgb/dc597ecd.png)
+![RGB dc597ecd.png](../data/class_pack/road/qc/rgb/dc597ecd.png)
 
-![Nhan dc597ecd](../labels_carla/overlay/dc597ecd.png)
+![Overlay dc597ecd.png](../labels_carla/overlay/dc597ecd.png)
 
-- Hien trang: Xe buyt dat ben phai-trung tam va person o giua ben trai. Bus co 79.7% visibility va day la mot frame che manh.
-- Nhận xét nhãn: Bus [342,78,492,243], person [383,209,29,131], ca hai box visible va lop dung. Khong thay vat visible lon bi thieu.
-- Can cai thien kich ban: Dien cac frame person lop ra day du sau buyt, kem frame 0.7 visibility va 0.3 visibility.
+- **Hiện trạng:** Tường tối tiền cảnh trái che đuôi buýt; người rất tối trước bánh sau, tường đá sáng hơn bên phải. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [342, 78, 492, 243], visibility 0.797; person id=3: box [383, 209, 29, 131], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Lấy camera ngang tường ±0,5 m và tăng nguồn sáng phụ từng mức để phân biệt che khuất với thiếu sáng. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 28. e04b23dc.png
 
-![RGB e04b23dc](../data/class_pack/road/qc/rgb/e04b23dc.png)
+![RGB e04b23dc.png](../data/class_pack/road/qc/rgb/e04b23dc.png)
 
-![Nhan e04b23dc](../labels_carla/overlay/e04b23dc.png)
+![Overlay e04b23dc.png](../labels_carla/overlay/e04b23dc.png)
 
-- Hien trang: Hai person visible: mot gan giua va mot rat sat rìa phai [904,207,40,92]. Xe buyt lon ben trai.
-- Nhận xét nhãn: Hai person va bus co box dung, visibility 1/0.999/0.98. Khong thay person trong bus che bi thieu.
-- Can cai thien kich ban: Dua mot person trong khoi che ra tung buoc va preserve frame hai person de train crowded scene.
+- **Hiện trạng:** Hai người: người chính trước đầu xe, người thứ hai ở vỉa hè xa bên phải gần nhà nhiều tầng. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [97, 61, 670, 274], visibility 0.980; person id=3: box [665, 206, 53, 152], visibility 1.000; person id=29: box [904, 207, 40, 92], visibility 0.999. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Cho người thứ hai đi vào làn với khoảng cách thời gian 0,5/1 s so với người chính để bổ sung đa đối tượng. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 29. e2d4c819.png
 
-![RGB e2d4c819](../data/class_pack/road/qc/rgb/e2d4c819.png)
+![RGB e2d4c819.png](../data/class_pack/road/qc/rgb/e2d4c819.png)
 
-![Nhan e2d4c819](../labels_carla/overlay/e2d4c819.png)
+![Overlay e2d4c819.png](../labels_carla/overlay/e2d4c819.png)
 
-- Hien trang: Person o giua ben trai xe buyt, duong uot va canh toi. Xe buyt truoc camera co width 598 px.
-- Nhận xét nhãn: Bus [227,75,598,245], person [404,209,40,131], visibility 0.982/1.0. Box sat vat va khong trung.
-- Can cai thien kich ban: Thay doi pitch -3 degree va pitch -7 degree trong mot cap frame de tang bien the occlusion/ground plane.
+- **Hiện trạng:** Người trước bánh sau, cột đèn trắng bên phải đầu xe; nền cây và giao lộ. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [227, 75, 598, 245], visibility 0.982; person id=3: box [404, 209, 40, 131], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Các box nhìn thấy đều có hai cạnh ≥20 px. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Thử pitch −3°/−5°/−7° có ghi metadata để đo độ nhạy phối cảnh và vị trí chân người. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
 ## 30. f49a4e3a.png
 
-![RGB f49a4e3a](../data/class_pack/road/qc/rgb/f49a4e3a.png)
+![RGB f49a4e3a.png](../data/class_pack/road/qc/rgb/f49a4e3a.png)
 
-![Nhan f49a4e3a](../labels_carla/overlay/f49a4e3a.png)
+![Overlay f49a4e3a.png](../labels_carla/overlay/f49a4e3a.png)
 
-- Hien trang: Person ben phai bus va mot xe con partly visible o giua duoi khung. Mat duong uot; xe buyt chiem trung tam ben trai.
-- Nhận xét nhãn: Person [599,211,38,117], bus [275,89,539,226], car [295,278,81,11] visibility 0.094. Box car rat mong nhung phan visible can duoc check; khong xac minh duoc loi.
-- Can cai thien kich ban: Tang khoang cach xe con va camera 3-5 m hoac loc box visibility <0.1; giu person tranq.
+- **Hiện trạng:** Tường đá với đốm đèn sáng bên phải, người trước nửa phải buýt; phần xe con mỏng ở dưới đuôi xe. Ánh sáng tối, mặt đường có phản sáng; phù hợp phần bố cục buýt/người của S-01, chưa chứng minh được cường độ mưa yêu cầu.
+- **Nhận xét nhãn:** bus id=1: box [275, 89, 539, 226], visibility 0.985; car id=2: box [295, 278, 81, 11], visibility 0.094; person id=3: box [599, 211, 38, 117], visibility 1.000. Box và số pixel nhìn thấy khớp chính xác instance mask; semantic class khớp trên các pixel instance. Overlay bám phần thân/người quan sát được; không có bằng chứng chắc chắn về vật lớn bị thiếu nhãn. Có 1 box với một cạnh <20 px; chỉ lọc ở bản dẫn xuất phục vụ huấn luyện, không sửa nhãn gốc. Các instance box null không có pixel mask; không đồng nhất chúng với “chắc chắn bị che” vì có thể ngoài khung. Visibility gần 1 không có nghĩa là vật đủ sáng hoặc dễ nhận diện.
+- **Cần cải thiện kịch bản:** Dịch xe con ra khỏi đuôi buýt 0,5 m mỗi bước, giữ ca nhỏ để kiểm thử nhưng tách khỏi tập sạch. Lợi ích: tăng biến thiên có kiểm soát cho mô hình nhận diện và cho phép so sánh cặp ảnh thay vì chỉ lặp bố cục.
 
-## Tong ket ca lo
+## Tổng kết cả lô
 
-### Ba van de lap lai nhieu nhat
+### Ba vấn đề lặp lại
 
-1. **Xe buyt che du lon canh nhin va tao many occluded person/vehicle:** hầu het 30 frame bus are the main occluder. Gia tri visibility bus giam tu 0.66 den 0.986 va nhieu person/ car sau bus chi co box null.
-2. **Box qua nho va rat mong:** cac car visible co kich thuoc 3x3, 9x4, 77x5, 81x11 va visibility 0.001-0.094. Co the gay nhieu false positive/false negative neu min size khong duoc apply du.
-3. **Person crossing co vi tri va bien the han che:** hau het person chinh xuat hien mot ben bus va crossing theo mot loat frame keo dai; chua thay da goc, trang thai ngoai cua va nhieu group.
+1. Buýt cùng kiểu dáng, gần ngang đường và người chính có hình dáng tương tự làm phân bố ít đa dạng. Cần đổi blueprint, quần áo, tư thế và góc xe; giữ seed và metadata cho từng tổ hợp.
+2. Mặt đường phản sáng nhưng mưa khó nhận rõ; nhiều ảnh dưới hầm/cầu. Tách kịch bản ngoài trời và có mái, quét precipitation 20/42/70 cùng wetness 30/60/90; không coi mặt đường ướt là bằng chứng mưa lớn.
+3. Người chính hầu như không bị che theo nhãn (visibility 0,999–1,000), dù một số ảnh người rất tối. Lô chưa bao phủ tốt tiến trình người ló ra sau buýt; cần lấy chuỗi mức nhìn thấy khoảng 0,1/0,3/0,5/0,8/1,0.
 
-### Van de nghiem trong
+### Số liệu và lỗi quan trọng
 
-- Cac frame bus bi che manh (ba18d40f 0.66, aa16401a 0.862, dc597ecd 0.797) can xac dinh rut ra hay giu de train occlusion.
-- Box rat nho 2-11 px chieu cao co the khong dat threshold minimum va khong nen dua vao training clean.
-- Nhieu object co visibility=0 va bbox=null: khong duoc giet ground truth nhung can tach roi occluded hoan toan khoi visible.
+- Có 76 box nhìn thấy: 30 bus, 32 person, 14 car. Tất cả khớp hình chữ nhật bao instance mask và số pixel; không sửa dataset gốc.
+- Visibility bus nhỏ nhất: **ba18d40f.png = 0,660**; tiếp theo **dc597ecd.png = 0,797**, **aa16401a.png = 0,862**. Cột/tường che xe được thấy trong RGB. Không coi box bao hai phần xe cách nhau bởi cột là box sai.
+- Nhỏ nhất trong các instance có box: **car id=2 tại a3cc7d29.png = 0,001**, box 6×2. Các instance không có pixel có visibility 0; phải phân biệt tập có box với toàn bộ instance.
+- d5f2d73a.png có car 9×4 với visibility 1: tỷ lệ không phản ánh kích thước tuyệt đối. ba18d40f.png có người visibility 1 nhưng rất tối: tỷ lệ không phản ánh khả năng nhận diện.
+- Các nhận xét cũ “aa16401a thấp nhất”, “camera thấp hơn 1,6 m”, “bus bus fixed”, “dog-to-crossing” và lời khuyên xóa ground truth đã được bỏ/sửa.
 
-### Truong hop de nham lẫn annotation
+### Bao phủ còn thiếu và lần chạy sau
 
-- Car o duoi bus va chi con mot vien manh rat mong.
-- Person bi che mot phan boi bus, nen visibility/occlusion can khop segmentation thay vi chi box.
-- Person o rìa right frame trong e04b23dc co the bi nho va gan khung.
+Bổ sung trẻ em ló sau xe, nhiều người che nhau, xe cắt biên, sương, ngược sáng, ngõ Việt Nam và giao thông đông. Các mục ngoài S-01 phải ghi thành biến thể riêng, không khẳng định chúng đã có trong lô.
 
-### Tinh huong chua duoc bao phủ
+Ma trận đề xuất: khoảng cách buýt 10/12/16 m; yaw 70/80/90°; tốc độ người 0,8/1,2/1,6 m/s; mặt trời −8/−15°; fog 12/35/60. Lấy một biến mỗi lượt trước khi kết hợp để xác định nguyên nhân thay đổi chất lượng. Dùng seed tách biệt theo lượt và chia train/validation theo chuỗi/địa điểm để tránh rò rỉ frame gần nhau.
 
-- Person khong co reaction dung khi thay xe buyt.
-- Children va people with umbrella.
-- Rain with headlight/rain streak changes varied.
-- More than two pedestrians and dense crosswalk.
-- Occlusion by parked vehicles and bus position from more angles.
-
-### De xuat kich ban cho lan chay sau
-
-1. Xoay camera pitch -5 -> -8 va thay pitch 90 FOV de cover ground/sidewalk.
-2. Add bus distance 8,12,16 m va bus yaw -10/0/10 degree.
-3. Add person velocities 0.3,0.8,1.2 m/s va child scale 0.75-0.9.
-4. Add rain 20/42/70 va fog 12/35/60, giu ten S-01 va random seed.
-5. Tang car density 5/10/20 visible in lane de improve context but not occlude crossing.
-
-### Gia tri huan luyen
-
-- Day du cac frame bus che va person emergence phu hop rare dangerous case.
-- Bien the low visibility va small object giup model hoc hanh vi but can quet threshold de tranh noise.
-- Cap frame crossing va side lane giup mo hinh nhan person, car, bus.
+Giữ nguyên dữ liệu gốc và xuất bản dẫn xuất có log lọc box nhỏ. Giữ tập thử khó riêng cho visibility thấp; không loại hết occlusion vì đây là mục tiêu của bài. Kiểm tra độ cao bánh và raycast mặt đường trước khi chạy lại để giảm dấu hiệu buýt nổi.
