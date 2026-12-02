@@ -60,13 +60,23 @@ class PackageFixture(unittest.TestCase):
             path.unlink()
         self.assertTrue(any("Không có ảnh" in e for e in validate(self.folder)))
 
+    def test_twenty_images_is_valid_boundary(self):
+        self.assertEqual(validate(self.folder), [])
+
     def test_fewer_than_twenty_fails(self):
-        (self.folder / "g5_04.png").unlink()
-        self.rows.pop()
-        self.sizes.pop("g5_04.png")
-        self.boxes.pop("g5_04.png")
+        removed = {"g5_03.png", "g5_04.png"}
+        for name in removed:
+            (self.folder / name).unlink()
+            self.sizes.pop(name)
+            self.boxes.pop(name)
+        self.rows = [row for row in self.rows if row["filename"] not in removed]
         self.save()
-        self.assertTrue(any("20–30" in e for e in validate(self.folder)))
+        self.assertTrue(any("20" in e for e in validate(self.folder)))
+
+    def test_box_count_is_not_fixed(self):
+        self.boxes["g1_01.png"].append({"label": "car", "bounds": [130, 20, 220, 80], "occluded": "0", "attributes": {}})
+        self.save()
+        self.assertEqual(validate(self.folder), [])
 
     def test_missing_group_fails(self):
         for name in list(self.sizes):

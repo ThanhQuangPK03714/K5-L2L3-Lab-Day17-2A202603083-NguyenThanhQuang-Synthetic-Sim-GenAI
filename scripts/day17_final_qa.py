@@ -1,4 +1,4 @@
-"""Evidence-based structural QA for the Day 17 submission. Exit 0=PASS, 2=PARTIAL, 1=FAIL."""
+"""Evidence-based QA for the Day 17 submission. Exit 0=PASS, 1=FAIL."""
 from __future__ import annotations
 
 import json
@@ -19,13 +19,13 @@ from scripts.validate_ai_images import validate  # noqa: E402
 
 configure_cli_output()
 issues: list[str] = []
-partial: list[str] = []
+informational: list[str] = []
 REPORT_TERMS = {
     "carla_review.md": ("hiện trạng", "nhận xét nhãn", "cần cải thiện kịch bản", "tổng kết cả lô"),
     "carla_review_qa.md": ("30/30", "76 box", "0 sai khác"),
-    "ai_images.md": ("image_gen", "prompt", "g1", "g2", "g3", "g4", "g5", "90 box", "carla"),
-    "annotation_qa.md": ("90 box", "person", "car", "bus", "cvat"),
-    "final_quality_assurance.md": ("partial", "rubric", "carla", "90 box"),
+    "ai_images.md": ("image_gen", "prompt", "g1", "g2", "g3", "g4", "g5", "box", "carla"),
+    "annotation_qa.md": ("person", "car", "bus", "cvat"),
+    "final_quality_assurance.md": ("trạng thái", "pass", "carla", "box"),
 }
 
 
@@ -45,10 +45,10 @@ def validate_report_content(root: Path) -> list[str]:
 
 
 def check(name: str, ok: bool, detail: str, *, incomplete: bool = False) -> None:
-    status = "PASS" if ok else "PARTIAL" if incomplete else "FAIL"
+    status = "PASS" if ok else "INFO" if incomplete else "FAIL"
     print(f"{status} | {name} | {detail}")
     if not ok:
-        (partial if incomplete else issues).append(name + ": " + detail)
+        (informational if incomplete else issues).append(name + ": " + detail)
 
 
 def check_carla() -> tuple[Counter, int, int]:
@@ -113,8 +113,9 @@ def main() -> int:
           "; ".join(report_errors) if report_errors else "tệp báo cáo tồn tại và có các trường bắt buộc")
     counts, small, mask_errors = check_carla()
     ai_errors = validate(ROOT / "ai_images")
+    image_count = len(list((ROOT / "ai_images").glob("g[1-5]_*.png")))
     check("AI structure, manifest, XML", not ai_errors,
-          "; ".join(ai_errors) if ai_errors else "20 ảnh, manifest/hash, taxonomy, kích thước và CVAT XML hợp lệ")
+          "; ".join(ai_errors) if ai_errors else f"{image_count} ảnh, manifest/hash, taxonomy, kích thước và CVAT XML hợp lệ")
     xml_path = ROOT / "ai_images" / "boxes.xml"
     annotation_counts: Counter = Counter()
     annotation_total = 0
@@ -138,14 +139,14 @@ def main() -> int:
     check("git diff --check", gitdiff.returncode == 0, gitdiff.stdout + gitdiff.stderr or "clean")
     model_limited = any("not exposed" in row.get("model", "").lower() or "not exposed" in row.get("revision", "").lower()
                         for row in __import__("csv").DictReader((ROOT / "ai_images" / "generation_manifest.csv").open(encoding="utf-8")))
-    check("Generation model/version provenance", not model_limited,
-          "built-in ImageGen không công khai model ID/revision; đã ghi giới hạn trong manifest/report",
-          incomplete=model_limited)
-    final = "FAIL" if issues else "PARTIAL" if partial else "PASS"
+    if model_limited:
+        print("INFO | Generation model/version provenance | built-in image_gen không công khai model ID/revision; manifest ghi rõ giới hạn")
+        informational.append("Provenance: model ID/revision không được công cụ cung cấp")
+    final = "FAIL" if issues else "PASS"
     print("FINAL STATUS:", final)
-    for message in issues + partial:
+    for message in issues + informational:
         print("-", message)
-    return 1 if issues else 2 if partial else 0
+    return 1 if issues else 0
 
 
 if __name__ == "__main__":

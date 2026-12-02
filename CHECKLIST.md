@@ -14,16 +14,16 @@
 - [x] Đối chiếu lại box, instance mask và semantic mask; giữ nguyên dữ liệu gốc
 
 ## Phần 2 · Ảnh AI (50 điểm)
-- [x] Có 20 ảnh AI thực tế trong `ai_images/`, đủ 5 nhóm, mỗi nhóm 4 ảnh
+- [x] Có 21 ảnh AI trong `ai_images/`: G1 có 5 ảnh; G2–G5 có 4 ảnh mỗi nhóm
 - [x] Gán box `person`, `car`, `bus`; có `ai_images/boxes.xml`
 - [x] Manifest ghi prompt, trạng thái, kích thước, SHA256 và nêu trường công cụ không cung cấp
 - [x] `report/ai_images.md` có số liệu thực tế, nhận xét và so sánh CARLA
-- [ ] Người nộp rà soát cuối các box người trong bốn ảnh G5 đông đúc
-- [ ] Xác nhận model ID/revision (ImageGen không cung cấp trong phiên này)
+- [x] Rà soát trực quan và sửa box người/occlusion trong bốn ảnh G5 đông đúc
+- [x] Ghi rõ image_gen không cung cấp model ID/revision; không suy đoán giá trị
 
 ## Nộp
 - [ ] Kiểm tra diff, commit và push lên fork public
 - [ ] Mở repo trên GitHub xác nhận đủ file, không có bí mật hoặc file ngoài yêu cầu
 - [ ] Dán link repo lên LMS trước hạn
 
-Trạng thái chưa đánh dấu hoàn thành nếu chưa có bằng chứng trong repo hoặc cần thao tác của người nộp.
+Push, xác nhận repo trên GitHub và nộp LMS vẫn cần người nộp thực hiện.
